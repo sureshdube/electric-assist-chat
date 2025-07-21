@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
+import { authAPI } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -8,8 +9,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { toast } from 'sonner';
 
 const Login: React.FC = () => {
-  const [step, setStep] = useState<'phone' | 'otp'>('phone');
+  const [step, setStep] = useState<'phone' | 'email' | 'otp'>('phone');
   const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
   const [otp, setOtp] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   
@@ -19,21 +21,26 @@ const Login: React.FC = () => {
   
   const from = (location.state as any)?.from?.pathname || '/';
 
-  const handleSendOtp = async (e: React.FormEvent) => {
+  const handlePhoneSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!phone.trim()) {
       toast.error('Please enter your phone number');
       return;
     }
+    setStep('email');
+  };
+
+  const handleSendOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
 
     setIsLoading(true);
     try {
-      // TODO: API call to send OTP
-      console.log('Sending OTP to:', phone);
-      toast.success('OTP sent successfully');
+      await authAPI.sendOtp(phone);
+      toast.success('OTP sent successfully! Check your email or phone.');
       setStep('otp');
     } catch (error) {
-      toast.error('Failed to send OTP');
+      console.error('OTP send error:', error);
+      toast.error('Failed to send OTP. Please try again.');
     } finally {
       setIsLoading(false);
     }
@@ -48,20 +55,13 @@ const Login: React.FC = () => {
 
     setIsLoading(true);
     try {
-      // TODO: API call to verify OTP
-      const mockUser = {
-        id: '1',
-        phone,
-        role: 'CUSTOMER' as const,
-        name: 'Test User',
-      };
-      const mockToken = 'mock-jwt-token';
-      
-      login(mockToken, mockUser);
+      const response = await authAPI.verifyOtp(phone, otp);
+      login(response.data.access_token, response.data.user);
       toast.success('Login successful');
       navigate(from, { replace: true });
     } catch (error) {
-      toast.error('Invalid OTP');
+      console.error('OTP verify error:', error);
+      toast.error('Invalid or expired OTP. Please try again.');
     } finally {
       setIsLoading(false);
     }
@@ -75,15 +75,14 @@ const Login: React.FC = () => {
             Scooter Support
           </CardTitle>
           <CardDescription>
-            {step === 'phone' 
-              ? 'Enter your phone number to get started'
-              : 'Enter the OTP sent to your phone'
-            }
+            {step === 'phone' && 'Enter your phone number to get started'}
+            {step === 'email' && 'Provide your email for OTP delivery (optional)'}
+            {step === 'otp' && 'Enter the OTP sent to your email or phone'}
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {step === 'phone' ? (
-            <form onSubmit={handleSendOtp} className="space-y-4">
+          {step === 'phone' && (
+            <form onSubmit={handlePhoneSubmit} className="space-y-4">
               <div>
                 <Label htmlFor="phone">Phone Number</Label>
                 <Input
@@ -95,11 +94,43 @@ const Login: React.FC = () => {
                   required
                 />
               </div>
-              <Button type="submit" className="w-full" disabled={isLoading}>
-                {isLoading ? 'Sending OTP...' : 'Send OTP'}
+              <Button type="submit" className="w-full">
+                Continue
               </Button>
             </form>
-          ) : (
+          )}
+
+          {step === 'email' && (
+            <div className="space-y-4">
+              <form onSubmit={handleSendOtp} className="space-y-4">
+                <div>
+                  <Label htmlFor="email">Email Address (Optional)</Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    placeholder="your-email@example.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                  />
+                  <p className="text-sm text-muted-foreground mt-1">
+                    Provide email for reliable OTP delivery. If not provided, SMS will be used.
+                  </p>
+                </div>
+                <Button type="submit" className="w-full" disabled={isLoading}>
+                  {isLoading ? 'Sending OTP...' : 'Send OTP'}
+                </Button>
+              </form>
+              <Button
+                variant="ghost"
+                className="w-full"
+                onClick={() => setStep('phone')}
+              >
+                Back to Phone Number
+              </Button>
+            </div>
+          )}
+
+          {step === 'otp' && (
             <div className="space-y-4">
               <form onSubmit={handleVerifyOtp} className="space-y-4">
                 <div>
@@ -118,13 +149,23 @@ const Login: React.FC = () => {
                   {isLoading ? 'Verifying...' : 'Verify OTP'}
                 </Button>
               </form>
-              <Button
-                variant="ghost"
-                className="w-full"
-                onClick={() => setStep('phone')}
-              >
-                Back to Phone Number
-              </Button>
+              <div className="flex gap-2">
+                <Button
+                  variant="ghost"
+                  className="flex-1"
+                  onClick={() => setStep('email')}
+                >
+                  Back
+                </Button>
+                <Button
+                  variant="outline"
+                  className="flex-1"
+                  onClick={handleSendOtp}
+                  disabled={isLoading}
+                >
+                  Resend OTP
+                </Button>
+              </div>
             </div>
           )}
           

@@ -28,15 +28,18 @@ export class AuthService {
   }
 
   async sendOtp(sendOtpDto: SendOtpDto) {
-    const { phone } = sendOtpDto;
+    const { phone, email } = sendOtpDto;
     
     let user = await this.userRepository.findOne({ where: { phone } });
     
     if (!user) {
       user = this.userRepository.create({
         phone,
+        email: email || null,
         role: UserRole.CUSTOMER,
       });
+    } else if (email && !user.email) {
+      user.email = email;
     }
 
     // Generate 6-digit OTP
@@ -48,20 +51,44 @@ export class AuthService {
     
     await this.userRepository.save(user);
 
-    // Send OTP via Email if email is available
+    let otpSent = false;
+    let errorMessage = '';
+
+    // Try to send OTP via Email
     if (user.email) {
       try {
         await this.sendOtpEmail(user.email, otpCode);
         console.log(`OTP sent to ${user.email} for phone ${phone}: ${otpCode}`);
+        otpSent = true;
       } catch (error) {
         console.error('Failed to send OTP email:', error);
-        // Continue without failing - OTP is still generated
+        errorMessage = 'Email service unavailable. ';
       }
-    } else {
-      console.log(`OTP for ${phone}: ${otpCode} (no email configured)`);
     }
 
-    return { message: 'OTP sent successfully' };
+    // Try to send OTP via SMS (if email failed or not available)
+    if (!otpSent) {
+      try {
+        await this.sendOtpSms(phone, otpCode);
+        console.log(`OTP sent via SMS to ${phone}: ${otpCode}`);
+        otpSent = true;
+      } catch (error) {
+        console.error('Failed to send OTP SMS:', error);
+        errorMessage += 'SMS service unavailable. ';
+      }
+    }
+
+    // For development: always log the OTP
+    console.log(`Development OTP for ${phone}: ${otpCode}`);
+
+    if (!otpSent) {
+      throw new BadRequestException(`Failed to send OTP: ${errorMessage}Please try again later.`);
+    }
+
+    return { 
+      message: 'OTP sent successfully',
+      sentVia: user.email ? 'email' : 'sms'
+    };
   }
 
   async verifyOtp(verifyOtpDto: VerifyOtpDto) {
@@ -196,5 +223,30 @@ export class AuthService {
     };
 
     await this.transporter.sendMail(mailOptions);
+  }
+
+  private async sendOtpSms(phone: string, otpCode: string): Promise<void> {
+    // SMS implementation using Twilio or similar service
+    // For development, we'll log the SMS instead
+    console.log(`SMS to ${phone}: Your Scooter Support OTP is: ${otpCode}. Valid for 10 minutes.`);
+    
+    // Uncomment and configure for production SMS service:
+    /*
+    const accountSid = process.env.TWILIO_ACCOUNT_SID;
+    const authToken = process.env.TWILIO_AUTH_TOKEN;
+    const fromNumber = process.env.TWILIO_PHONE_NUMBER;
+    
+    if (!accountSid || !authToken || !fromNumber) {
+      throw new Error('SMS service not configured');
+    }
+    
+    const client = require('twilio')(accountSid, authToken);
+    
+    await client.messages.create({
+      body: `Your Scooter Support OTP is: ${otpCode}. Valid for 10 minutes.`,
+      from: fromNumber,
+      to: phone
+    });
+    */
   }
 }

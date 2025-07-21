@@ -21,13 +21,13 @@ api.interceptors.request.use((config) => {
 // Auth API
 export const authAPI = {
   login: (email: string, password: string) => 
-    api.post('/auth/login', { email, password }),
-  requestOtp: (phone: string) => 
-    api.post('/auth/request-otp', { phone }),
-  verifyOtp: (phone: string, otp: string) => 
-    api.post('/auth/verify-otp', { phone, otp }),
+    api.post('/auth/login-admin', { phone: email, password }),
+  sendOtp: (phone: string) => 
+    api.post('/auth/send-otp', { phone }),
+  verifyOtp: (phone: string, otpCode: string) => 
+    api.post('/auth/verify-otp', { phone, otpCode }),
   register: (data: { name: string; email: string; phone: string }) =>
-    api.post('/auth/register', data),
+    api.post('/auth/register-admin', data),
 };
 
 // Chat API
