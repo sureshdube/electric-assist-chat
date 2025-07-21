@@ -1,4 +1,4 @@
-import * as React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Search, ChevronDown, ChevronRight } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -15,16 +15,16 @@ interface FAQ {
 }
 
 export function FAQDisplay() {
-  const [faqs, setFaqs] = React.useState<FAQ[]>([]);
-  const [loading, setLoading] = React.useState(false);
-  const [searchTerm, setSearchTerm] = React.useState('');
-  const [expandedItems, setExpandedItems] = React.useState<Set<string>>(new Set());
+  const [faqs, setFaqs] = useState<FAQ[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set());
 
-  React.useEffect(() => {
+  useEffect(() => {
     loadFaqs();
   }, []);
 
-  React.useEffect(() => {
+  useEffect(() => {
     const timeoutId = setTimeout(() => {
       if (searchTerm) {
         searchFaqs();

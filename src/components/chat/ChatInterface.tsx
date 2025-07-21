@@ -1,4 +1,4 @@
-import * as React from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Send, Smile, Paperclip, ThumbsDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -10,8 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { chatAPI, uploadAPI } from '@/lib/api';
 import { format } from 'date-fns';
-import data from '@emoji-mart/data';
-import Picker from '@emoji-mart/react';
+import EmojiPicker from 'emoji-picker-react';
 
 interface Message {
   id: string;
@@ -37,26 +36,26 @@ interface ChatInterfaceProps {
 }
 
 export function ChatInterface({ chatId, onNewChat }: ChatInterfaceProps) {
-  const [chat, setChat] = React.useState<Chat | null>(null);
-  const [message, setMessage] = React.useState('');
-  const [loading, setLoading] = React.useState(false);
-  const [uploading, setUploading] = React.useState(false);
-  const [emojiPickerOpen, setEmojiPickerOpen] = React.useState(false);
+  const [chat, setChat] = useState<Chat | null>(null);
+  const [message, setMessage] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [emojiPickerOpen, setEmojiPickerOpen] = useState(false);
   const { toast } = useToast();
-  const fileInputRef = React.useRef<HTMLInputElement>(null);
-  const messagesEndRef = React.useRef<HTMLDivElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (chatId) {
       loadChat();
     }
   }, [chatId]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     scrollToBottom();
   }, [chat?.messages]);
 
@@ -170,8 +169,8 @@ export function ChatInterface({ chatId, onNewChat }: ChatInterfaceProps) {
     }
   };
 
-  const onEmojiSelect = (emoji: any) => {
-    setMessage(prev => prev + emoji.native);
+  const onEmojiSelect = (emojiData: any) => {
+    setMessage(prev => prev + emojiData.emoji);
     setEmojiPickerOpen(false);
   };
 
@@ -210,7 +209,7 @@ export function ChatInterface({ chatId, onNewChat }: ChatInterfaceProps) {
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-auto p-0" align="end">
-                <Picker data={data} onEmojiSelect={onEmojiSelect} />
+                <EmojiPicker onEmojiClick={onEmojiSelect} />
               </PopoverContent>
             </Popover>
             <Button type="submit" disabled={loading || !message.trim()}>
@@ -323,7 +322,7 @@ export function ChatInterface({ chatId, onNewChat }: ChatInterfaceProps) {
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0" align="end">
-                  <Picker data={data} onEmojiSelect={onEmojiSelect} />
+                  <EmojiPicker onEmojiClick={onEmojiSelect} />
                 </PopoverContent>
               </Popover>
             </div>

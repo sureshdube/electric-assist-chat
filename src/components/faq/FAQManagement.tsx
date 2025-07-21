@@ -1,4 +1,4 @@
-import * as React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Plus, Edit, Trash2, Search, Save, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -26,14 +26,14 @@ interface FAQ {
 }
 
 export function FAQManagement() {
-  const [faqs, setFaqs] = React.useState<FAQ[]>([]);
-  const [loading, setLoading] = React.useState(false);
-  const [searchTerm, setSearchTerm] = React.useState('');
-  const [editingFaq, setEditingFaq] = React.useState<FAQ | null>(null);
-  const [isDialogOpen, setIsDialogOpen] = React.useState(false);
+  const [faqs, setFaqs] = useState<FAQ[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [editingFaq, setEditingFaq] = useState<FAQ | null>(null);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
   const { toast } = useToast();
 
-  React.useEffect(() => {
+  useEffect(() => {
     loadFaqs();
   }, [searchTerm]);
 
@@ -232,10 +232,10 @@ interface FAQFormProps {
 }
 
 function FAQForm({ faq, onSave, onCancel }: FAQFormProps) {
-  const [question, setQuestion] = React.useState(faq?.question || '');
-  const [answer, setAnswer] = React.useState(faq?.answer || '');
-  const [keywords, setKeywords] = React.useState(faq?.keywords.join(', ') || '');
-  const [isActive, setIsActive] = React.useState(faq?.isActive ?? true);
+  const [question, setQuestion] = useState(faq?.question || '');
+  const [answer, setAnswer] = useState(faq?.answer || '');
+  const [keywords, setKeywords] = useState(faq?.keywords.join(', ') || '');
+  const [isActive, setIsActive] = useState(faq?.isActive ?? true);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
