@@ -1,0 +1,76 @@
+import axios from 'axios';
+
+const API_BASE_URL = 'http://localhost:3001/api';
+
+const api = axios.create({
+  baseURL: API_BASE_URL,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
+
+// Add auth token to requests
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem('token');
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
+// Auth API
+export const authAPI = {
+  login: (email: string, password: string) => 
+    api.post('/auth/login', { email, password }),
+  requestOtp: (phone: string) => 
+    api.post('/auth/request-otp', { phone }),
+  verifyOtp: (phone: string, otp: string) => 
+    api.post('/auth/verify-otp', { phone, otp }),
+  register: (data: { name: string; email: string; phone: string }) =>
+    api.post('/auth/register', data),
+};
+
+// Chat API
+export const chatAPI = {
+  getChats: (params?: { page?: number; limit?: number; search?: string }) =>
+    api.get('/chats', { params }),
+  getChat: (id: string) => 
+    api.get(`/chats/${id}`),
+  createChat: (data: { title: string }) => 
+    api.post('/chats', data),
+  sendMessage: (chatId: string, data: { content: string; attachmentPath?: string; attachmentName?: string }) =>
+    api.post(`/chats/${chatId}/messages`, data),
+  markUnsatisfactory: (messageId: string) =>
+    api.put(`/chats/messages/${messageId}/unsatisfactory`),
+  escalateChat: (chatId: string, data: { reason: string }) =>
+    api.put(`/chats/${chatId}/escalate`, data),
+};
+
+// FAQ API
+export const faqAPI = {
+  getFaqs: (params?: { page?: number; limit?: number; search?: string; isActive?: boolean }) =>
+    api.get('/faqs', { params }),
+  getFaq: (id: string) => 
+    api.get(`/faqs/${id}`),
+  createFaq: (data: { question: string; answer: string; keywords: string[] }) =>
+    api.post('/faqs', data),
+  updateFaq: (id: string, data: { question?: string; answer?: string; keywords?: string[]; isActive?: boolean }) =>
+    api.put(`/faqs/${id}`, data),
+  deleteFaq: (id: string) =>
+    api.delete(`/faqs/${id}`),
+};
+
+// Upload API
+export const uploadAPI = {
+  uploadFile: (file: File) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    return api.post('/upload', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+  },
+};
+
+export default api;
