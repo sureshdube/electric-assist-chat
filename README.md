@@ -1,73 +1,185 @@
-# Welcome to your Lovable project
+# Electric Scooter Customer Support Portal
 
-## Project info
+A comprehensive customer support web application for electric scooter companies, built with a modern monorepo architecture.
 
-**URL**: https://lovable.dev/projects/f6ab12cb-7d2e-4020-9beb-88aaf18730ed
+## Architecture Overview
 
-## How can I edit this code?
+This project follows a monorepo structure with the following components:
 
-There are several ways of editing your application.
+- **Frontend** (`apps/frontend`): React SPA with Vite, TypeScript, and Tailwind CSS
+- **Backend** (`apps/backend`): NestJS RESTful API with PostgreSQL
+- **Mock Service** (`apps/mock-service`): Express.js service for mocking external APIs
+- **Monitoring**: Prometheus and Grafana for metrics and dashboards
 
-**Use Lovable**
+## Features
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/f6ab12cb-7d2e-4020-9beb-88aaf18730ed) and start prompting.
+### Customer Features
+- 🔐 Mobile number OTP authentication
+- 💬 Natural language FAQ chat support
+- 📎 File upload support (PDF/Word, max 2MB)
+- 📋 Order inquiry and tracking
+- 🎫 Support ticket creation
+- 👤 Profile management
+- 📱 Mobile-first responsive design
 
-Changes made via Lovable will be committed automatically to this repo.
+### Admin Features
+- 🛠️ FAQ management (add, edit, delete)
+- 📊 Chat logs and query analytics
+- 🎫 Support ticket management
+- 👥 Self-registration system
 
-**Use your preferred IDE**
+## Tech Stack
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+### Frontend
+- React 18 with TypeScript
+- Vite for build tooling
+- Tailwind CSS for styling
+- shadcn/ui component library
+- React Router for navigation
+- React Query for state management
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+### Backend
+- NestJS framework
+- PostgreSQL database
+- TypeORM for database ORM
+- JWT authentication for admins
+- OTP authentication for customers
+- Multer for file uploads
+- Nodemailer for email notifications
 
-Follow these steps:
+### Infrastructure
+- Docker and Docker Compose
+- Prometheus for metrics
+- Grafana for monitoring dashboards
+- Gmail SMTP for email delivery
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+## Quick Start
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+### Prerequisites
+- Docker and Docker Compose
+- Node.js 18+ (for local development)
 
-# Step 3: Install the necessary dependencies.
-npm i
+### Development Setup
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
+1. Clone the repository
+```bash
+git clone <repository-url>
+cd scooter-support-portal
+```
+
+2. Start all services with Docker Compose
+```bash
+docker-compose up -d
+```
+
+3. Access the applications:
+   - Frontend: http://localhost:3000
+   - Backend API: http://localhost:3001
+   - Mock Service: http://localhost:3002
+   - Grafana: http://localhost:3003 (admin/admin)
+   - Prometheus: http://localhost:9090
+
+### Local Development
+
+For frontend development:
+```bash
+cd apps/frontend
+npm install
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+For backend development:
+```bash
+cd apps/backend
+npm install
+npm run start:dev
+```
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+For mock service development:
+```bash
+cd apps/mock-service
+npm install
+npm run dev
+```
 
-**Use GitHub Codespaces**
+## Project Structure
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+```
+├── apps/
+│   ├── frontend/           # React frontend application
+│   ├── backend/            # NestJS backend API
+│   └── mock-service/       # Mock external services
+├── docs/                   # Documentation
+├── monitoring/             # Prometheus configuration
+├── docker-compose.yml      # Container orchestration
+└── README.md
+```
 
-## What technologies are used for this project?
+## Environment Variables
 
-This project is built with:
+### Backend (.env)
+```
+DATABASE_URL=postgresql://postgres:password@localhost:5432/scooter_support
+JWT_SECRET=your-jwt-secret
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=your-email@gmail.com
+SMTP_PASS=your-app-password
+```
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+### Frontend (.env)
+```
+VITE_API_URL=http://localhost:3001
+```
 
-## How can I deploy this project?
+## API Documentation
 
-Simply open [Lovable](https://lovable.dev/projects/f6ab12cb-7d2e-4020-9beb-88aaf18730ed) and click on Share -> Publish.
+The backend API provides RESTful endpoints for:
 
-## Can I connect a custom domain to my Lovable project?
+- Authentication (OTP/JWT)
+- User management
+- FAQ management
+- Chat interactions
+- File uploads
+- Order management
+- Support tickets
 
-Yes, you can!
+API documentation will be available at `http://localhost:3001/api` when Swagger is configured.
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+## Security Features
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+- 🔒 TLS encryption for data in transit
+- 🔐 AES-256 encryption for sensitive data at rest
+- 🛡️ bcrypt password hashing
+- 🎫 JWT token authentication
+- 📱 OTP-based mobile authentication
+
+## Accessibility & Design
+
+- ♿ WCAG 2.1 compliant
+- 📱 Mobile-first responsive design
+- 🎨 Consistent branding with Roboto font and blue color scheme
+- 🌙 Dark/light theme support
+
+## Monitoring & Observability
+
+- 📊 Prometheus metrics collection
+- 📈 Grafana dashboards
+- 🎯 99.99999% uptime target
+- 📝 Comprehensive logging
+
+## Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Run tests and linting
+5. Submit a pull request
+
+## License
+
+This project is proprietary and confidential.
+
+## Support
+
+For technical support or questions, please contact the development team.
