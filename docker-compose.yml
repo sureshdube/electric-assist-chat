@@ -11,6 +11,7 @@ services:
       - VITE_API_URL=http://localhost:3001
     depends_on:
       - backend
+      - fetch-secrets
     volumes:
       - ./apps/frontend:/app
       - /app/node_modules
@@ -23,17 +24,29 @@ services:
       - "3001:3001"
     environment:
       - DATABASE_URL=postgresql://postgres:password@postgres:5432/scooter_support
-      - JWT_SECRET=your-jwt-secret
-      - SMTP_HOST=smtp.gmail.com
-      - SMTP_PORT=587
-      - SMTP_USER=your-email@gmail.com
-      - SMTP_PASS=your-app-password
+    env_file:
+      - ./.env.runtime
     depends_on:
       - postgres
+      - fetch-secrets
     volumes:
       - ./apps/backend:/app
       - /app/node_modules
       - ./uploads:/app/uploads
+      - ./.env.runtime:/app/.env
+
+  fetch-secrets:
+    image: alpine/curl:latest
+    command: >
+      sh -c "
+        echo 'Fetching secrets from GitHub...' &&
+        curl -f -o /.env.runtime https://raw.githubusercontent.com/sureshdube/secrets/main/electric-assist-chat/.env &&
+        echo 'Secrets fetched successfully' &&
+        cp /.env.runtime /shared/.env.runtime
+      "
+    volumes:
+      - .:/shared
+    restart: "no"
 
   mock-service:
     build:
