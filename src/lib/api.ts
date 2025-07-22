@@ -2,7 +2,7 @@ import axios from 'axios';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL 
   ? `${import.meta.env.VITE_API_URL}/api` 
-  : 'http://localhost:3001/api';
+  : 'https://electric-assist-chat.lovable.app';
 
 const api = axios.create({
   baseURL: API_BASE_URL,
