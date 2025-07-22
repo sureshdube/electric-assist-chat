@@ -30,6 +30,9 @@ export class AuthService {
   async sendOtp(sendOtpDto: SendOtpDto) {
     const { phone, email } = sendOtpDto;
     
+    console.log(`[OTP] Attempting to send OTP to phone: ${phone}, email: ${email}`);
+    console.log(`[OTP] Gmail config - User: ${process.env.GMAIL_USER ? 'SET' : 'NOT SET'}, Password: ${process.env.GMAIL_APP_PASSWORD ? 'SET' : 'NOT SET'}`);
+    
     let user = await this.userRepository.findOne({ where: { phone } });
     
     if (!user) {
@@ -82,7 +85,9 @@ export class AuthService {
     console.log(`Development OTP for ${phone}: ${otpCode}`);
 
     if (!otpSent) {
-      throw new BadRequestException(`Failed to send OTP: ${errorMessage}Please try again later.`);
+      const fullError = `Failed to send OTP: ${errorMessage}Gmail config: ${process.env.GMAIL_USER ? 'User configured' : 'User missing'}, ${process.env.GMAIL_APP_PASSWORD ? 'Password configured' : 'Password missing'}. Please try again later.`;
+      console.error(`[OTP] ${fullError}`);
+      throw new BadRequestException(fullError);
     }
 
     return { 
