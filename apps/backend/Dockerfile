@@ -8,11 +8,15 @@ WORKDIR /app
 # Copy package files
 COPY package*.json ./
 
-# Install all dependencies (including dev dependencies for building)
+# Install dependencies (excluding bcrypt initially)
 RUN npm ci
 
-# Rebuild native modules for alpine
-RUN npm rebuild bcrypt --build-from-source
+# Remove bcrypt and reinstall from source for Alpine
+RUN npm uninstall bcrypt && \
+    npm install bcrypt --build-from-source
+
+# Rebuild any other native modules for alpine
+RUN npm rebuild --build-from-source
 
 # Remove dev dependencies to reduce image size
 RUN npm prune --production
