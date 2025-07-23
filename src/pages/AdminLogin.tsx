@@ -63,11 +63,11 @@ const AdminLogin: React.FC = () => {
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <Label htmlFor="phone">Phone Number</Label>
+              <Label htmlFor="phone">UserName</Label>
               <Input
                 id="phone"
-                type="tel"
-                placeholder="+1234567890"
+                type="text"
+                placeholder="admin@scootersupport.com"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 required
