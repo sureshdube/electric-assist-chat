@@ -176,7 +176,7 @@ export function FAQManagement() {
                         {faq.isActive ? 'Active' : 'Inactive'}
                       </Badge>
                       <span className="text-sm text-muted-foreground">
-                        by {faq.createdBy.name}
+                        by {faq.createdBy?.name || 'Unknown'}
                       </span>
                     </div>
                   </div>
@@ -207,7 +207,7 @@ export function FAQManagement() {
               </CardHeader>
               <CardContent>
                 <p className="text-sm text-muted-foreground mb-3">{faq.answer}</p>
-                {faq.keywords.length > 0 && (
+                {faq.keywords && faq.keywords.length > 0 && (
                   <div className="flex flex-wrap gap-1">
                     {faq.keywords.map((keyword, index) => (
                       <Badge key={index} variant="outline" className="text-xs">
@@ -234,7 +234,7 @@ interface FAQFormProps {
 function FAQForm({ faq, onSave, onCancel }: FAQFormProps) {
   const [question, setQuestion] = useState(faq?.question || '');
   const [answer, setAnswer] = useState(faq?.answer || '');
-  const [keywords, setKeywords] = useState(faq?.keywords.join(', ') || '');
+  const [keywords, setKeywords] = useState(faq?.keywords?.join(', ') || '');
   const [isActive, setIsActive] = useState(faq?.isActive ?? true);
 
   const handleSubmit = (e: React.FormEvent) => {
