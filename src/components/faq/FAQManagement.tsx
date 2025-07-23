@@ -25,6 +25,13 @@ interface FAQ {
   };
 }
 
+interface FAQResponse {
+  faqs: FAQ[];
+  total: number;
+  page: number;
+  totalPages: number;
+}
+
 export function FAQManagement() {
   const [faqs, setFaqs] = useState<FAQ[]>([]);
   const [loading, setLoading] = useState(false);
@@ -40,12 +47,52 @@ export function FAQManagement() {
   const loadFaqs = async () => {
     try {
       setLoading(true);
+      console.log('Loading FAQs with params:', { search: searchTerm || undefined, limit: 100 });
+      
       const response = await faqAPI.getFaqs({ 
         search: searchTerm || undefined,
         limit: 100 
       });
-      setFaqs(response.data.faqs);
+      
+      console.log('API Response:', response);
+      console.log('Response data:', response.data);
+      
+      // Handle different response structures
+      let faqsData: FAQ[] = [];
+      
+      if (response.data) {
+        // Check if response.data has faqs property (paginated response)
+        if (response.data.faqs && Array.isArray(response.data.faqs)) {
+          faqsData = response.data.faqs;
+          console.log('Using paginated response, faqs:', faqsData);
+        }
+        // Check if response.data is directly an array
+        else if (Array.isArray(response.data)) {
+          faqsData = response.data;
+          console.log('Using direct array response, faqs:', faqsData);
+        }
+        // Fallback: empty array
+        else {
+          console.warn('Unexpected response structure:', response.data);
+          faqsData = [];
+        }
+      } else {
+        console.warn('No data in response:', response);
+        faqsData = [];
+      }
+      
+      // Ensure each FAQ has safe defaults for required properties
+      const safeFaqs = faqsData.map(faq => ({
+        ...faq,
+        keywords: faq.keywords || [],
+        createdBy: faq.createdBy || { id: 'unknown', name: 'Unknown' }
+      }));
+      
+      console.log('Setting FAQs:', safeFaqs);
+      setFaqs(safeFaqs);
     } catch (error) {
+      console.error('Error loading FAQs:', error);
+      setFaqs([]); // Ensure faqs is always an array
       toast({
         variant: 'destructive',
         title: 'Error',
