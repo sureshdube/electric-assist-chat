@@ -2,6 +2,25 @@
 
 NestJS-based backend API for the electric scooter customer support portal.
 
+## Default Admin Credentials
+
+The application automatically seeds a default admin user on startup:
+- **Email**: sureshsavemysocial2@gmail.com  
+- **Password**: test
+
+## Predefined FAQs
+
+The system comes with 10 predefined frequently asked questions covering:
+- Charging procedures and battery management
+- Speed and range specifications  
+- Folding mechanisms and storage
+- Troubleshooting common issues
+- Maintenance tips and best practices
+- Safety gear recommendations
+- Weather considerations and riding conditions
+- Tire pressure checks and maintenance
+- Weight limits and capacity guidelines
+
 ## Features
 
 - RESTful API design
@@ -10,6 +29,7 @@ NestJS-based backend API for the electric scooter customer support portal.
 - File upload handling
 - Email notifications
 - PostgreSQL database integration
+- Automatic data seeding
 - Comprehensive logging and monitoring
 
 ## Tech Stack

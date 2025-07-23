@@ -17,6 +17,9 @@ COPY . .
 # Build the application
 RUN npm run build
 
+# Create startup script
+RUN echo '#!/bin/sh\necho "Starting application..."\nnpm run start:prod' > /app/start.sh && chmod +x /app/start.sh
+
 EXPOSE 3001
 
-CMD ["npm", "run", "start:prod"]
+CMD ["/app/start.sh"]

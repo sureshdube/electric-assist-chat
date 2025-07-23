@@ -179,8 +179,12 @@ export class AuthService {
   async loginAdmin(loginDto: LoginDto) {
     const { phone, password } = loginDto;
     
+    // For admin login, check both phone and email
     const user = await this.userRepository.findOne({
-      where: { phone, role: UserRole.ADMIN },
+      where: [
+        { phone, role: UserRole.ADMIN },
+        { email: phone, role: UserRole.ADMIN } // Allow email as phone field for admin login
+      ],
     });
     
     if (!user || !user.passwordHash) {
