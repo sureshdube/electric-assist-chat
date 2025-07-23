@@ -251,10 +251,25 @@ export function FAQManagement() {
 
       <div className="grid gap-4">
         {loading ? (
-          <div className="text-center py-8">Loading...</div>
+          <div className="text-center py-8">Loading FAQs...</div>
         ) : faqs.length === 0 ? (
-          <div className="text-center py-8 text-muted-foreground">
-            No FAQs found. Try clicking "Seed FAQs" to add predefined questions.
+          <div className="text-center py-8 space-y-4">
+            <div className="text-muted-foreground">
+              No FAQs found. This could be because:
+            </div>
+            <div className="text-sm text-muted-foreground space-y-2">
+              <div>• The backend server is not running</div>
+              <div>• No FAQs have been created yet</div>
+              <div>• Database connection issues</div>
+            </div>
+            <div className="space-y-2">
+              <div className="text-sm font-medium">Try these solutions:</div>
+              <div className="text-sm text-muted-foreground space-y-1">
+                <div>1. Click "Seed FAQs" to add predefined questions</div>
+                <div>2. Start the backend server using: <code className="bg-muted px-1 rounded">docker-compose up backend</code></div>
+                <div>3. Check the console for API errors</div>
+              </div>
+            </div>
           </div>
         ) : (
           faqs.map((faq) => (
