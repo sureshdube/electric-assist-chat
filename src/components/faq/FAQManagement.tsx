@@ -50,45 +50,58 @@ export function FAQManagement() {
   }, [faqs]);
 
   const loadFaqs = async () => {
+    setLoading(true);
+    console.log('Loading FAQs with params:', { search: searchTerm || undefined, limit: 100 });
+    console.log('API Base URL:', import.meta.env.VITE_API_URL);
+    
+    let usesMockData = false;
+    
     try {
-      setLoading(true);
-      console.log('Loading FAQs with params:', { search: searchTerm || undefined, limit: 100 });
-      console.log('API Base URL:', import.meta.env.VITE_API_URL);
+      const response = await faqAPI.getFaqs({ 
+        search: searchTerm || undefined,
+        limit: 100 
+      });
       
-      // Try to load from API first, if it fails, use mock data
-      try {
-        const response = await faqAPI.getFaqs({ 
-          search: searchTerm || undefined,
-          limit: 100 
-        });
-        
-        console.log('API Response successful:', response);
-        
-        // Handle different response structures
-        let faqsData: FAQ[] = [];
-        
-        if (response.data) {
-          if (response.data.faqs && Array.isArray(response.data.faqs)) {
-            faqsData = response.data.faqs;
-          } else if (Array.isArray(response.data)) {
-            faqsData = response.data;
-          }
-        }
-        
-        // Ensure each FAQ has safe defaults
-        const safeFaqs = faqsData.map(faq => ({
-          ...faq,
-          keywords: faq.keywords || [],
-          createdBy: faq.createdBy || { id: 'unknown', name: 'Unknown' }
-        }));
-        
-        setFaqs(safeFaqs);
-        
-      } catch (apiError) {
-        console.log('API not available, using mock data');
-        
-        // Use mock data when backend is not available
-        const mockFaqs: FAQ[] = [
+      console.log('API Response received:', response);
+      
+      // Check if response is valid JSON data (not HTML)
+      const isValidApiResponse = response.data && 
+        typeof response.data === 'object' && 
+        !response.data.toString().includes('<!DOCTYPE html>');
+      
+      if (!isValidApiResponse) {
+        console.warn('API returned HTML instead of JSON, falling back to mock data');
+        throw new Error('Invalid API response format');
+      }
+      
+      // Handle different response structures
+      let faqsData: FAQ[] = [];
+      
+      if (response.data.faqs && Array.isArray(response.data.faqs)) {
+        faqsData = response.data.faqs;
+      } else if (Array.isArray(response.data)) {
+        faqsData = response.data;
+      } else {
+        console.warn('Unexpected API response structure, falling back to mock data');
+        throw new Error('Unexpected response structure');
+      }
+      
+      // Ensure each FAQ has safe defaults
+      const safeFaqs = faqsData.map(faq => ({
+        ...faq,
+        keywords: faq.keywords || [],
+        createdBy: faq.createdBy || { id: 'unknown', name: 'Unknown' }
+      }));
+      
+      setFaqs(safeFaqs);
+      console.log('Successfully loaded', safeFaqs.length, 'FAQs from API');
+      
+    } catch (apiError) {
+      console.log('API call failed, using mock data. Error:', apiError);
+      usesMockData = true;
+      
+      // Use mock data when backend is not available
+      const mockFaqs: FAQ[] = [
           {
             id: '1',
             question: 'How do I charge my electric scooter?',
@@ -201,24 +214,17 @@ export function FAQManagement() {
           : mockFaqs;
         
         setFaqs(filteredFaqs);
+        console.log('Successfully loaded', filteredFaqs.length, 'mock FAQs');
         
-        toast({
-          title: 'Info',
-          description: 'Using demo data. Start backend server for full functionality.',
-        });
-      }
-      
-    } catch (error) {
-      console.error('Error loading FAQs:', error);
-      setFaqs([]);
-      toast({
-        variant: 'destructive',
-        title: 'Error',
-        description: 'Failed to load FAQs',
-      });
-    } finally {
-      setLoading(false);
+        if (usesMockData) {
+          toast({
+            title: 'Demo Mode',
+            description: 'Using mock data. Start backend server for full functionality.',
+          });
+        }
     }
+    
+    setLoading(false);
   };
 
   const handleSave = async (faqData: Partial<FAQ>) => {
