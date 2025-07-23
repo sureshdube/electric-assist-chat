@@ -38,9 +38,11 @@ services:
     command: >
       sh -c "
         echo 'Fetching secrets from GitHub...' &&
-        curl -f -o /.env.runtime https://raw.githubusercontent.com/sureshdube/secrets/main/electric-assist-chat/.env &&
+        curl -f -o /shared/.env.runtime https://raw.githubusercontent.com/sureshdube/secrets/main/electric-assist-chat/.env &&
         echo 'Secrets fetched successfully' &&
-        cp /.env.runtime /shared/.env.runtime
+        echo 'Contents of .env.runtime:' &&
+        cat /shared/.env.runtime &&
+        touch /shared/.env.ready
       "
     volumes:
       - .:/shared
