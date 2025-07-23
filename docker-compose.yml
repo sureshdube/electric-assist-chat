@@ -3,17 +3,17 @@ version: '3.8'
 services:
   frontend:
     build:
-      context: ./apps/frontend
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: Dockerfile.frontend
     ports:
-      - "3000:3000"
+      - "3000:8080"
     environment:
       - VITE_API_URL=http://localhost:3001
     depends_on:
       - backend
       - fetch-secrets
     volumes:
-      - ./apps/frontend:/app
+      - .:/app
       - /app/node_modules
 
   backend:
