@@ -35,7 +35,7 @@ const Login: React.FC = () => {
 
     setIsLoading(true);
     try {
-      await authAPI.sendOtp(phone);
+      await authAPI.sendOtp(phone, email);
       toast.success('OTP sent successfully! Check your email or phone.');
       setStep('otp');
     } catch (error) {

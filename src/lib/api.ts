@@ -25,8 +25,8 @@ api.interceptors.request.use((config) => {
 export const authAPI = {
   login: (email: string, password: string) => 
     api.post('/auth/login-admin', { phone: email, password }),
-  sendOtp: (phone: string) => 
-    api.post('/auth/send-otp', { phone }),
+  sendOtp: (phone: string, email?: string) => 
+    api.post('/auth/send-otp', { phone, email }),
   verifyOtp: (phone: string, otpCode: string) => 
     api.post('/auth/verify-otp', { phone, otpCode }),
   register: (data: { name: string; email: string; phone: string }) =>
