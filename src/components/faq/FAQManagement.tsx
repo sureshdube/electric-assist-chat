@@ -41,8 +41,13 @@ export function FAQManagement() {
   const { toast } = useToast();
 
   useEffect(() => {
+    console.log('FAQManagement component mounted, loading FAQs...');
     loadFaqs();
   }, [searchTerm]);
+
+  useEffect(() => {
+    console.log('FAQs updated:', faqs.length, 'items');
+  }, [faqs]);
 
   const loadFaqs = async () => {
     try {
