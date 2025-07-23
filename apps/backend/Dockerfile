@@ -8,10 +8,14 @@ WORKDIR /app
 # Copy package files
 COPY package*.json ./
 
-# Install dependencies with rebuild for alpine
-RUN npm ci --only=production && \
-    npm rebuild bcrypt --build-from-source && \
-    npm cache clean --force
+# Install all dependencies (including dev dependencies for building)
+RUN npm ci
+
+# Rebuild native modules for alpine
+RUN npm rebuild bcrypt --build-from-source
+
+# Remove dev dependencies to reduce image size
+RUN npm prune --production
 
 # Copy source code
 COPY . .
