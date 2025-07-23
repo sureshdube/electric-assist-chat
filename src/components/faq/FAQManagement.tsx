@@ -51,38 +51,144 @@ export function FAQManagement() {
 
   const loadFaqs = async () => {
     setLoading(true);
-    console.log('Loading FAQs with params:', { search: searchTerm || undefined, limit: 100 });
-    console.log('API Base URL:', import.meta.env.VITE_API_URL);
+    console.log('🔄 FAQManagement: Loading FAQs with params:', { search: searchTerm || undefined, limit: 100 });
+    console.log('🌐 API Base URL:', import.meta.env.VITE_API_URL);
     
-    let usesMockData = false;
-    
+    // Use mock data when backend is not available
+    const mockFaqs: FAQ[] = [
+      {
+        id: '1',
+        question: 'How do I charge my electric scooter?',
+        answer: 'To charge your electric scooter, follow these steps: 1) Ensure the scooter is turned off, 2) Connect the charger to the charging port (usually located under a rubber cover), 3) Plug the charger into a wall outlet, 4) The LED indicator will show red while charging and green when fully charged. A full charge typically takes 3-6 hours.',
+        keywords: ['charge', 'charging', 'battery', 'charger', 'plug', 'power'],
+        isActive: true,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        createdBy: { id: 'admin', name: 'Admin User' }
+      },
+      {
+        id: '2',
+        question: 'What is the maximum speed of the scooter?',
+        answer: 'Most electric scooters have a maximum speed between 15-25 mph (24-40 km/h), depending on the model. The speed can be affected by factors like rider weight, terrain, battery level, and weather conditions. Always check your local laws for speed limits on electric scooters.',
+        keywords: ['speed', 'maximum', 'fast', 'mph', 'kmh', 'velocity'],
+        isActive: true,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        createdBy: { id: 'admin', name: 'Admin User' }
+      },
+      {
+        id: '3',
+        question: 'How far can I travel on a single charge?',
+        answer: 'The range on a single charge varies by model but typically ranges from 15-40 miles (24-64 km). Factors affecting range include: rider weight, terrain (hills reduce range), riding style, weather conditions, and battery age. For best range, maintain steady speeds and keep tires properly inflated.',
+        keywords: ['range', 'distance', 'miles', 'kilometers', 'travel', 'battery life'],
+        isActive: true,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        createdBy: { id: 'admin', name: 'Admin User' }
+      },
+      {
+        id: '4',
+        question: 'How do I fold/unfold my scooter?',
+        answer: 'To fold: 1) Ensure the scooter is off and stable, 2) Locate the folding mechanism (usually a lever or latch near the stem base), 3) Release the latch and gently fold the stem down. To unfold: 1) Lift the stem upright, 2) Ensure it clicks or locks into place, 3) Check that it\'s securely locked before riding.',
+        keywords: ['fold', 'unfold', 'folding', 'compact', 'storage', 'mechanism'],
+        isActive: true,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        createdBy: { id: 'admin', name: 'Admin User' }
+      },
+      {
+        id: '5',
+        question: 'What should I do if my scooter won\'t turn on?',
+        answer: 'If your scooter won\'t turn on, try these troubleshooting steps: 1) Check if the battery is charged, 2) Ensure all connections are secure, 3) Look for any error codes on the display, 4) Try turning it off and on again, 5) Check if the power button needs to be held for a few seconds. If none of these work, contact customer support.',
+        keywords: ['won\'t turn on', 'power', 'not working', 'dead', 'troubleshooting', 'error'],
+        isActive: true,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        createdBy: { id: 'admin', name: 'Admin User' }
+      },
+      {
+        id: '6',
+        question: 'How do I maintain my electric scooter?',
+        answer: 'Regular maintenance includes: 1) Keep the scooter clean and dry, 2) Check tire pressure regularly, 3) Tighten loose bolts and screws, 4) Keep the battery charged (don\'t let it completely drain), 5) Store in a dry place, 6) Check brakes regularly, 7) Lubricate moving parts as needed. Schedule professional maintenance every 6 months or 500 miles.',
+        keywords: ['maintenance', 'care', 'clean', 'service', 'upkeep', 'repair'],
+        isActive: true,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        createdBy: { id: 'admin', name: 'Admin User' }
+      },
+      {
+        id: '7',
+        question: 'What safety gear should I wear?',
+        answer: 'Essential safety gear includes: 1) Helmet (most important - always wear one), 2) Knee and elbow pads, 3) Reflective clothing for visibility, 4) Closed-toe shoes with good grip, 5) Gloves for better grip. Always follow local traffic laws and ride defensively. Consider additional lighting for night riding.',
+        keywords: ['safety', 'helmet', 'gear', 'protection', 'pads', 'clothing'],
+        isActive: true,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        createdBy: { id: 'admin', name: 'Admin User' }
+      },
+      {
+        id: '8',
+        question: 'Can I ride my scooter in the rain?',
+        answer: 'Most electric scooters have some water resistance (IP rating), but it\'s generally not recommended to ride in heavy rain. Light drizzle may be okay for some models, but always check your scooter\'s IP rating. Rain reduces traction, visibility, and can damage electrical components. If you must ride in wet conditions, go slowly and avoid puddles.',
+        keywords: ['rain', 'water', 'wet', 'weather', 'waterproof', 'IP rating'],
+        isActive: true,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        createdBy: { id: 'admin', name: 'Admin User' }
+      },
+      {
+        id: '9',
+        question: 'How do I check my scooter\'s tire pressure?',
+        answer: 'To check tire pressure: 1) Locate the recommended PSI on the tire sidewall, 2) Use a tire pressure gauge or pump with gauge, 3) Remove the valve cap and press the gauge firmly onto the valve, 4) Read the pressure and compare to recommended PSI, 5) Add or release air as needed. Check pressure weekly for optimal performance and safety.',
+        keywords: ['tire pressure', 'PSI', 'tires', 'gauge', 'air', 'inflation'],
+        isActive: true,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        createdBy: { id: 'admin', name: 'Admin User' }
+      },
+      {
+        id: '10',
+        question: 'What\'s the weight limit for the scooter?',
+        answer: 'Weight limits vary by model but typically range from 220-330 lbs (100-150 kg). Exceeding the weight limit can affect performance, safety, and warranty coverage. The weight limit includes the rider plus any cargo. Always check your specific model\'s specifications in the user manual for exact limits.',
+        keywords: ['weight limit', 'capacity', 'maximum weight', 'load', 'rider weight'],
+        isActive: true,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        createdBy: { id: 'admin', name: 'Admin User' }
+      }
+    ];
+
     try {
       const response = await faqAPI.getFaqs({ 
         search: searchTerm || undefined,
         limit: 100 
       });
       
-      console.log('API Response received:', response);
+      console.log('📦 Raw API Response:', response);
+      console.log('📄 Response data type:', typeof response.data);
       
       // Check if response is valid JSON data (not HTML)
-      const isValidApiResponse = response.data && 
-        typeof response.data === 'object' && 
-        !response.data.toString().includes('<!DOCTYPE html>');
+      const responseStr = typeof response.data === 'string' ? response.data : JSON.stringify(response.data);
+      const isHtmlResponse = responseStr.includes('<!DOCTYPE html>') || 
+                           responseStr.includes('<html') || 
+                           responseStr.includes('<body');
       
-      if (!isValidApiResponse) {
-        console.warn('API returned HTML instead of JSON, falling back to mock data');
-        throw new Error('Invalid API response format');
+      if (isHtmlResponse || typeof response.data === 'string') {
+        console.warn('⚠️ API returned HTML instead of JSON, falling back to mock data');
+        throw new Error('API returned HTML instead of JSON');
       }
       
       // Handle different response structures
       let faqsData: FAQ[] = [];
       
-      if (response.data.faqs && Array.isArray(response.data.faqs)) {
+      if (response.data && response.data.faqs && Array.isArray(response.data.faqs)) {
         faqsData = response.data.faqs;
-      } else if (Array.isArray(response.data)) {
+        console.log('✅ Found FAQs in response.data.faqs:', faqsData.length);
+      } else if (response.data && Array.isArray(response.data)) {
         faqsData = response.data;
+        console.log('✅ Found FAQs in response.data:', faqsData.length);
       } else {
-        console.warn('Unexpected API response structure, falling back to mock data');
+        console.warn('⚠️ Unexpected API response structure, falling back to mock data');
         throw new Error('Unexpected response structure');
       }
       
@@ -94,134 +200,27 @@ export function FAQManagement() {
       }));
       
       setFaqs(safeFaqs);
-      console.log('Successfully loaded', safeFaqs.length, 'FAQs from API');
+      console.log('✅ Successfully loaded', safeFaqs.length, 'FAQs from API');
       
     } catch (apiError) {
-      console.log('API call failed, using mock data. Error:', apiError);
-      usesMockData = true;
+      console.log('🚨 API call failed, using mock data. Error:', apiError);
       
-      // Use mock data when backend is not available
-      const mockFaqs: FAQ[] = [
-          {
-            id: '1',
-            question: 'How do I charge my electric scooter?',
-            answer: 'To charge your electric scooter, follow these steps: 1) Ensure the scooter is turned off, 2) Connect the charger to the charging port (usually located under a rubber cover), 3) Plug the charger into a wall outlet, 4) The LED indicator will show red while charging and green when fully charged. A full charge typically takes 3-6 hours.',
-            keywords: ['charge', 'charging', 'battery', 'charger', 'plug', 'power'],
-            isActive: true,
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-            createdBy: { id: 'admin', name: 'Admin User' }
-          },
-          {
-            id: '2',
-            question: 'What is the maximum speed of the scooter?',
-            answer: 'Most electric scooters have a maximum speed between 15-25 mph (24-40 km/h), depending on the model. The speed can be affected by factors like rider weight, terrain, battery level, and weather conditions. Always check your local laws for speed limits on electric scooters.',
-            keywords: ['speed', 'maximum', 'fast', 'mph', 'kmh', 'velocity'],
-            isActive: true,
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-            createdBy: { id: 'admin', name: 'Admin User' }
-          },
-          {
-            id: '3',
-            question: 'How far can I travel on a single charge?',
-            answer: 'The range on a single charge varies by model but typically ranges from 15-40 miles (24-64 km). Factors affecting range include: rider weight, terrain (hills reduce range), riding style, weather conditions, and battery age. For best range, maintain steady speeds and keep tires properly inflated.',
-            keywords: ['range', 'distance', 'miles', 'kilometers', 'travel', 'battery life'],
-            isActive: true,
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-            createdBy: { id: 'admin', name: 'Admin User' }
-          },
-          {
-            id: '4',
-            question: 'How do I fold/unfold my scooter?',
-            answer: 'To fold: 1) Ensure the scooter is off and stable, 2) Locate the folding mechanism (usually a lever or latch near the stem base), 3) Release the latch and gently fold the stem down. To unfold: 1) Lift the stem upright, 2) Ensure it clicks or locks into place, 3) Check that it\'s securely locked before riding.',
-            keywords: ['fold', 'unfold', 'folding', 'compact', 'storage', 'mechanism'],
-            isActive: true,
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-            createdBy: { id: 'admin', name: 'Admin User' }
-          },
-          {
-            id: '5',
-            question: 'What should I do if my scooter won\'t turn on?',
-            answer: 'If your scooter won\'t turn on, try these troubleshooting steps: 1) Check if the battery is charged, 2) Ensure all connections are secure, 3) Look for any error codes on the display, 4) Try turning it off and on again, 5) Check if the power button needs to be held for a few seconds. If none of these work, contact customer support.',
-            keywords: ['won\'t turn on', 'power', 'not working', 'dead', 'troubleshooting', 'error'],
-            isActive: true,
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-            createdBy: { id: 'admin', name: 'Admin User' }
-          },
-          {
-            id: '6',
-            question: 'How do I maintain my electric scooter?',
-            answer: 'Regular maintenance includes: 1) Keep the scooter clean and dry, 2) Check tire pressure regularly, 3) Tighten loose bolts and screws, 4) Keep the battery charged (don\'t let it completely drain), 5) Store in a dry place, 6) Check brakes regularly, 7) Lubricate moving parts as needed. Schedule professional maintenance every 6 months or 500 miles.',
-            keywords: ['maintenance', 'care', 'clean', 'service', 'upkeep', 'repair'],
-            isActive: true,
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-            createdBy: { id: 'admin', name: 'Admin User' }
-          },
-          {
-            id: '7',
-            question: 'What safety gear should I wear?',
-            answer: 'Essential safety gear includes: 1) Helmet (most important - always wear one), 2) Knee and elbow pads, 3) Reflective clothing for visibility, 4) Closed-toe shoes with good grip, 5) Gloves for better grip. Always follow local traffic laws and ride defensively. Consider additional lighting for night riding.',
-            keywords: ['safety', 'helmet', 'gear', 'protection', 'pads', 'clothing'],
-            isActive: true,
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-            createdBy: { id: 'admin', name: 'Admin User' }
-          },
-          {
-            id: '8',
-            question: 'Can I ride my scooter in the rain?',
-            answer: 'Most electric scooters have some water resistance (IP rating), but it\'s generally not recommended to ride in heavy rain. Light drizzle may be okay for some models, but always check your scooter\'s IP rating. Rain reduces traction, visibility, and can damage electrical components. If you must ride in wet conditions, go slowly and avoid puddles.',
-            keywords: ['rain', 'water', 'wet', 'weather', 'waterproof', 'IP rating'],
-            isActive: true,
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-            createdBy: { id: 'admin', name: 'Admin User' }
-          },
-          {
-            id: '9',
-            question: 'How do I check my scooter\'s tire pressure?',
-            answer: 'To check tire pressure: 1) Locate the recommended PSI on the tire sidewall, 2) Use a tire pressure gauge or pump with gauge, 3) Remove the valve cap and press the gauge firmly onto the valve, 4) Read the pressure and compare to recommended PSI, 5) Add or release air as needed. Check pressure weekly for optimal performance and safety.',
-            keywords: ['tire pressure', 'PSI', 'tires', 'gauge', 'air', 'inflation'],
-            isActive: true,
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-            createdBy: { id: 'admin', name: 'Admin User' }
-          },
-          {
-            id: '10',
-            question: 'What\'s the weight limit for the scooter?',
-            answer: 'Weight limits vary by model but typically range from 220-330 lbs (100-150 kg). Exceeding the weight limit can affect performance, safety, and warranty coverage. The weight limit includes the rider plus any cargo. Always check your specific model\'s specifications in the user manual for exact limits.',
-            keywords: ['weight limit', 'capacity', 'maximum weight', 'load', 'rider weight'],
-            isActive: true,
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-            createdBy: { id: 'admin', name: 'Admin User' }
-          }
-        ];
-        
-        // Filter by search term if provided
-        const filteredFaqs = searchTerm 
-          ? mockFaqs.filter(faq => 
-              faq.question.toLowerCase().includes(searchTerm.toLowerCase()) ||
-              faq.answer.toLowerCase().includes(searchTerm.toLowerCase()) ||
-              faq.keywords.some(keyword => keyword.toLowerCase().includes(searchTerm.toLowerCase()))
-            )
-          : mockFaqs;
-        
-        setFaqs(filteredFaqs);
-        console.log('Successfully loaded', filteredFaqs.length, 'mock FAQs');
-        
-        if (usesMockData) {
-          toast({
-            title: 'Demo Mode',
-            description: 'Using mock data. Start backend server for full functionality.',
-          });
-        }
+      // Filter mock data by search term if provided
+      const filteredFaqs = searchTerm 
+        ? mockFaqs.filter(faq => 
+            faq.question.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            faq.answer.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            faq.keywords.some(keyword => keyword.toLowerCase().includes(searchTerm.toLowerCase()))
+          )
+        : mockFaqs;
+      
+      setFaqs(filteredFaqs);
+      console.log('✅ Successfully loaded', filteredFaqs.length, 'mock FAQs');
+      
+      toast({
+        title: 'Demo Mode',
+        description: 'Using mock data. Backend server not available.',
+      });
     }
     
     setLoading(false);
