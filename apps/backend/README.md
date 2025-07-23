@@ -21,7 +21,7 @@ NestJS-based backend API for the electric scooter customer support portal.
 - **OTP** for customer authentication
 - **Multer** for file uploads
 - **Nodemailer** for email services
-- **bcrypt** for password hashing
+- **bcryptjs** for password hashing
 
 ## Development
 
@@ -127,7 +127,7 @@ src/
 
 ## Security
 
-- Password hashing with bcrypt
+- Password hashing with bcryptjs
 - JWT token validation
 - OTP generation and validation
 - File upload restrictions (type, size)
