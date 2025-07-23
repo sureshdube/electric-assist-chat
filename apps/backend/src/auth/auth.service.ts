@@ -25,6 +25,9 @@ export class AuthService {
         pass: process.env.GMAIL_APP_PASSWORD || 'your-app-password',
       },
     });
+
+    // Test the email configuration on startup
+    this.testEmailConfiguration();
   }
 
   async sendOtp(sendOtpDto: SendOtpDto) {
@@ -209,9 +212,28 @@ export class AuthService {
     return this.userRepository.findOne({ where: { id: userId } });
   }
 
+  private async testEmailConfiguration(): Promise<void> {
+    try {
+      if (!process.env.GMAIL_USER || !process.env.GMAIL_APP_PASSWORD) {
+        console.warn('[EMAIL] Gmail credentials not configured. Email OTP will not work.');
+        return;
+      }
+      
+      await this.transporter.verify();
+      console.log('[EMAIL] Gmail SMTP configuration verified successfully');
+    } catch (error) {
+      console.error('[EMAIL] Gmail SMTP configuration error:', error.message);
+      console.error('[EMAIL] Make sure GMAIL_USER and GMAIL_APP_PASSWORD are correctly set');
+    }
+  }
+
   private async sendOtpEmail(email: string, otpCode: string): Promise<void> {
+    if (!process.env.GMAIL_USER || !process.env.GMAIL_APP_PASSWORD) {
+      throw new Error('Gmail credentials not configured');
+    }
+
     const mailOptions = {
-      from: process.env.GMAIL_USER || 'noreply@scootersupport.com',
+      from: process.env.GMAIL_USER,
       to: email,
       subject: 'Your OTP for Scooter Support Portal',
       html: `
@@ -227,7 +249,9 @@ export class AuthService {
       `,
     };
 
+    console.log(`[EMAIL] Attempting to send OTP to ${email}`);
     await this.transporter.sendMail(mailOptions);
+    console.log(`[EMAIL] OTP sent successfully to ${email}`);
   }
 
   private async sendOtpSms(phone: string, otpCode: string): Promise<void> {
