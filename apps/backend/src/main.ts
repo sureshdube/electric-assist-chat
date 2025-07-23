@@ -4,7 +4,7 @@ import { AppModule } from './app.module';
 import * as dotenv from 'dotenv';
 
 // Load environment variables from .env file
-dotenv.config();
+dotenv.config({ path: '/app/.env' });
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
