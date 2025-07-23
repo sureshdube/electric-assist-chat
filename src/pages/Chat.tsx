@@ -8,7 +8,7 @@ const Chat: React.FC = () => {
 
   return (
     <div className="p-6 h-full">
-      <Tabs defaultValue="chat" className="h-full">
+      <Tabs defaultValue="faq" className="h-full">
         <TabsList className="grid w-full grid-cols-2">
           <TabsTrigger value="chat">Live Chat</TabsTrigger>
           <TabsTrigger value="faq">FAQ</TabsTrigger>
