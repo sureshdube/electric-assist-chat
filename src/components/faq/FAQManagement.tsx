@@ -48,14 +48,17 @@ export function FAQManagement() {
     try {
       setLoading(true);
       console.log('Loading FAQs with params:', { search: searchTerm || undefined, limit: 100 });
+      console.log('API Base URL:', import.meta.env.VITE_API_URL);
       
       const response = await faqAPI.getFaqs({ 
         search: searchTerm || undefined,
         limit: 100 
       });
       
-      console.log('API Response:', response);
+      console.log('Full API Response:', response);
+      console.log('Response status:', response.status);
       console.log('Response data:', response.data);
+      console.log('Response data type:', typeof response.data);
       
       // Handle different response structures
       let faqsData: FAQ[] = [];
@@ -64,12 +67,12 @@ export function FAQManagement() {
         // Check if response.data has faqs property (paginated response)
         if (response.data.faqs && Array.isArray(response.data.faqs)) {
           faqsData = response.data.faqs;
-          console.log('Using paginated response, faqs:', faqsData);
+          console.log('Using paginated response, faqs:', faqsData.length, 'items');
         }
         // Check if response.data is directly an array
         else if (Array.isArray(response.data)) {
           faqsData = response.data;
-          console.log('Using direct array response, faqs:', faqsData);
+          console.log('Using direct array response, faqs:', faqsData.length, 'items');
         }
         // Fallback: empty array
         else {
@@ -88,15 +91,29 @@ export function FAQManagement() {
         createdBy: faq.createdBy || { id: 'unknown', name: 'Unknown' }
       }));
       
-      console.log('Setting FAQs:', safeFaqs);
+      console.log('Final processed FAQs:', safeFaqs);
       setFaqs(safeFaqs);
+      
+      // If no FAQs found, test if we can reach the API at all
+      if (safeFaqs.length === 0) {
+        console.log('No FAQs found, testing API connectivity...');
+        try {
+          const testResponse = await fetch(`${import.meta.env.VITE_API_URL || 'https://electric-assist-chat.lovable.app'}/api/faqs`);
+          console.log('Direct fetch test - Status:', testResponse.status);
+          const testData = await testResponse.text();
+          console.log('Direct fetch test - Response:', testData);
+        } catch (fetchError) {
+          console.error('Direct fetch test failed:', fetchError);
+        }
+      }
     } catch (error) {
       console.error('Error loading FAQs:', error);
+      console.error('Error details:', error.response?.data || error.message);
       setFaqs([]); // Ensure faqs is always an array
       toast({
         variant: 'destructive',
         title: 'Error',
-        description: 'Failed to load FAQs',
+        description: `Failed to load FAQs: ${error.response?.data?.message || error.message}`,
       });
     } finally {
       setLoading(false);
@@ -163,33 +180,61 @@ export function FAQManagement() {
     }
   };
 
+  const handleSeedFaqs = async () => {
+    try {
+      setLoading(true);
+      console.log('Manually seeding FAQs...');
+      await faqAPI.seedFaqs();
+      toast({
+        title: 'Success',
+        description: 'FAQs seeded successfully',
+      });
+      loadFaqs();
+    } catch (error) {
+      console.error('Error seeding FAQs:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Failed to seed FAQs',
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <h2 className="text-2xl font-bold">FAQ Management</h2>
-        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-          <DialogTrigger asChild>
-            <Button onClick={() => setEditingFaq(null)}>
-              <Plus className="h-4 w-4 mr-2" />
-              Add FAQ
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="max-w-2xl">
-            <DialogHeader>
-              <DialogTitle>
-                {editingFaq ? 'Edit FAQ' : 'Create New FAQ'}
-              </DialogTitle>
-            </DialogHeader>
-            <FAQForm
-              faq={editingFaq}
-              onSave={handleSave}
-              onCancel={() => {
-                setIsDialogOpen(false);
-                setEditingFaq(null);
-              }}
-            />
-          </DialogContent>
-        </Dialog>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={handleSeedFaqs}>
+            <Plus className="h-4 w-4 mr-2" />
+            Seed FAQs
+          </Button>
+          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+            <DialogTrigger asChild>
+              <Button onClick={() => setEditingFaq(null)}>
+                <Plus className="h-4 w-4 mr-2" />
+                Add FAQ
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-2xl">
+              <DialogHeader>
+                <DialogTitle>
+                  {editingFaq ? 'Edit FAQ' : 'Create New FAQ'}
+                </DialogTitle>
+              </DialogHeader>
+              <FAQForm
+                faq={editingFaq}
+                onSave={handleSave}
+                onCancel={() => {
+                  setIsDialogOpen(false);
+                  setEditingFaq(null);
+                }}
+              />
+            </DialogContent>
+          </Dialog>
+        </div>
       </div>
 
       <div className="flex gap-4">
@@ -209,7 +254,7 @@ export function FAQManagement() {
           <div className="text-center py-8">Loading...</div>
         ) : faqs.length === 0 ? (
           <div className="text-center py-8 text-muted-foreground">
-            No FAQs found
+            No FAQs found. Try clicking "Seed FAQs" to add predefined questions.
           </div>
         ) : (
           faqs.map((faq) => (

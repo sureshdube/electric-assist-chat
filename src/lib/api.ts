@@ -61,6 +61,8 @@ export const faqAPI = {
     api.put(`/faqs/${id}`, data),
   deleteFaq: (id: string) =>
     api.delete(`/faqs/${id}`),
+  seedFaqs: () =>
+    api.post('/faqs/seed'),
 };
 
 // Upload API
